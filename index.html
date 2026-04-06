@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SADMAN 💞 TASNIM — Universe</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root { --primary: #ff4d6d; --secondary: #ff85a1; --bg: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%); --glass: rgba(255, 255, 255, 0.96); --text: #444; }
+        
+        /* Weather Themes */
+        .theme-sunny { --primary: #fb8500; --bg: linear-gradient(135deg, #ffb703 0%, #ffeb3b 100%); --text: #333; }
+        .theme-rainy { --primary: #1d3557; --bg: linear-gradient(135deg, #a8dadc 0%, #457b9d 100%); --text: #fff; }
+        .theme-cloudy { --primary: #495057; --bg: linear-gradient(135deg, #dee2e6 0%, #adb5bd 100%); --text: #333; }
+        .theme-night { --primary: #7209b7; --bg: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); --text: #eee; }
+        .dark-mode { --primary: #ff758c; --secondary: #ffacbf; --bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); --glass: rgba(20, 20, 40, 0.95); --text: #eee; }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; transition: 0.5s ease; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); min-height: 100vh; color: var(--text); overflow-x: hidden; background-attachment: fixed; }
+        header { text-align:center; padding:20px; color:white; }
+        h1 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        
+        .counter-container { background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); border-radius: 20px; padding: 15px; margin: 10px auto; display: inline-block; border: 1px solid rgba(255,255,255,0.4); }
+        .nav-trigger { background: var(--glass); color: var(--primary); padding: 10px 25px; border-radius: 50px; font-weight: 600; cursor: pointer; display: inline-block; margin-top: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        
+        .side-menu { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: var(--glass); z-index: 1000; transition: 0.4s; padding: 40px 20px; box-shadow: 10px 0 30px rgba(0,0,0,0.1); overflow-y: auto; }
+        .side-menu.active { left: 0; }
+        .menu-item { padding: 15px; margin-bottom: 12px; border-radius: 15px; background: rgba(255,255,255,0.5); font-weight: 600; color: var(--primary); cursor: pointer; border: 1px solid rgba(255,255,255,0.8); }
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.4); z-index: 999; display:none; }
+
+        .container { max-width:900px; margin:auto; padding:15px; padding-bottom: 80px; }
+        .card { background: var(--glass); backdrop-filter: blur(10px); border-radius: 25px; padding: 20px; margin-bottom: 25px; box-shadow: 0 8px 32px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.3); }
+        .hidden { display:none !important; }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 10px; border-radius: 12px; border: 1px solid #ddd; background: rgba(255,255,255,0.8); }
+        .btn { padding: 10px 18px; border-radius: 12px; border: none; cursor: pointer; font-weight: 600; margin-top: 5px; transition: 0.2s; }
+        .btn:active { transform: scale(0.95); }
+        .btn-primary { background: var(--primary); color: white; width: 100%; }
+        
+        .theme-btn-group { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .theme-dot { width: 35px; height: 35px; border-radius: 50%; border: 2px solid white; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .theme-dot.reset { background: linear-gradient(45deg, #ff9a9e, #fecfef); position: relative; }
+        .theme-dot.reset::after { content: '✕'; color: white; font-size: 20px; display: flex; justify-content: center; align-items: center; height: 100%; }
+
+        #memoryGrid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .memory-card { background: white; border-radius: 20px; padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .memory-card img { width: 100%; border-radius: 15px; margin-bottom: 10px; }
+        
+        .cricket-stat-row { display: flex; justify-content: space-between; padding: 12px; background: rgba(255,255,255,0.4); border-radius: 12px; margin-bottom: 10px; border-left: 5px solid var(--primary); }
+    </style>
+</head>
+<body>
+
+<div id="bg-player-container"><div id="yt-player"></div></div>
+
+<header>
+    <h1>SADMAN 💝 TASNIM</h1>
+    <div id="timerContainer" class="counter-container hidden">
+        <p style="font-size: 0.8rem; margin-bottom: 5px;">We are together since...</p>
+        <div class="counter-display" id="loveCounter" style="font-size: 1.2rem; font-weight: 600;">Loading...</div>
+    </div>
+    <div id="complimentBox" style="color:white; font-style:italic; margin-top:5px; padding: 0 10px;">Loading love... ❤️</div>
+    <div class="nav-trigger hidden" id="navTrigger" onclick="toggleMenu(true)">Explore Universe ✨</div>
+</header>
+
+<div class="overlay" id="overlay" onclick="toggleMenu(false)"></div>
+<div class="side-menu" id="sideMenu">
+    <div class="menu-item" onclick="showSection('viewMemories')">🏠 Memories</div>
+    <div class="menu-item" onclick="showSection('cricketTab')">🏏 Cricket Love</div>
+    <div class="menu-item" onclick="showSection('bucketTab')">✅ Bucket List</div>
+    <div class="menu-item" onclick="showSection('weatherTab')">🌦️ Status & Distance</div>
+    <div class="menu-item" onclick="showSection('playTab')">🎮 Play Zone</div>
+    <div class="menu-item" onclick="showSection('chatTab')">💬 Chat</div>
+    <div class="menu-item" onclick="showSection('moodTab')">📊 Moods</div>
+    <div class="menu-item" onclick="showSection('musicTab')">🎵 Music Center</div>
+    <div class="menu-item" onclick="showSection('addForm')">📸 Add Memory</div>
+    <div class="menu-item" onclick="showSection('settings')">⚙️ Settings</div>
+    <div class="menu-item" onclick="logout()">✕ Logout</div>
+</div>
+
+<div class="container" id="loginSection">
+    <div class="card" style="max-width: 400px; margin: auto;">
+        <h2 style="text-align:center;">🔐 Locked</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Password">
+        <button class="btn btn-primary" onclick="login()">Enter</button>
+        <p style="text-align:center; font-size:0.8rem; margin-top:10px; color:var(--primary); cursor:pointer;" onclick="forgetPass()">Forget Password?</p>
+    </div>
+</div>
+
+<div class="container hidden" id="appSection">
+    
+    <div class="card" style="text-align:center;">
+        <h4 style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 10px;">🎨 Personal Theme</h4>
+        <div class="theme-btn-group">
+            <div class="theme-dot" style="background:#ffb703;" title="Sunny" onclick="applyWeatherTheme(0, 1)"></div>
+            <div class="theme-dot" style="background:#457b9d;" title="Rainy" onclick="applyWeatherTheme(61, 1)"></div>
+            <div class="theme-dot" style="background:#6c757d;" title="Cloudy" onclick="applyWeatherTheme(3, 1)"></div>
+            <div class="theme-dot" style="background:#1a1a2e;" title="Night" onclick="applyWeatherTheme(0, 0)"></div>
+            <div class="theme-dot reset" title="Clear Theme" onclick="clearTheme()"></div>
+            <button class="btn" style="background:var(--primary); color:white; font-size:0.7rem; border-radius:20px; padding: 5px 15px;" onclick="autoThemeInit()">Auto ✨</button>
+        </div>
+    </div>
+
+    <div id="viewMemories" class="section">
+        <div id="memoryGrid"></div>
+    </div>
+
+    <div id="addForm" class="section hidden">
+        <div class="card">
+            <h3>📸 Add Memory</h3>
+            <textarea id="memText" placeholder="Write something..."></textarea>
+            <input type="file" id="memImg" accept="image/*" onchange="previewImg(event)">
+            <img id="prev" style="width:100%; margin-top:10px; border-radius:10px; display:none;">
+            <button class="btn btn-primary" onclick="saveMemory()">Post Forever</button>
+        </div>
+    </div>
+
+    <div id="weatherTab" class="section hidden">
+        <div class="card" style="text-align:center;">
+            <h3>Live Status 🌦️📍</h3>
+            <div style="display:flex; gap:10px; margin: 15px 0;">
+                <button class="btn btn-primary" onclick="updateMe('Shoron')">I'm Shoron</button>
+                <button class="btn btn-primary" style="background:#444;" onclick="updateMe('Tasnim')">I'm Tasnim</button>
+            </div>
+            <div id="weatherInfo" class="hidden" style="text-align:left;">
+                <p id="shoronStatus">Shoron: Offline 🌑</p>
+                <p id="tasnimStatus">Tasnim: Offline 🌑</p>
+                <div id="distanceResult" style="margin-top:10px; font-weight:bold; color:var(--primary);">Distance: Calculating...</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cricketTab" class="section hidden">
+        <div class="card">
+            <h3>🏏 Partnership Stats</h3>
+            <div class="cricket-stat-row"><span>Partnership Runs</span> <b id="pRunsText">--</b></div>
+            <div class="cricket-stat-row"><span>Status</span> <b>Not Out 🔒</b></div>
+            <button class="btn btn-primary" onclick="celebrateBoundary()">Hit Boundary! 🎆</button>
+        </div>
+    </div>
+
+    <div id="bucketTab" class="section hidden">
+        <div class="card">
+            <h3>✅ Bucket List</h3>
+            <div style="display:flex; gap:10px; margin-bottom:15px;">
+                <input type="text" id="bucketInput" placeholder="Add a dream...">
+                <button class="btn btn-primary" style="width:80px; margin-top:10px;" onclick="addBucketItem()">Add</button>
+            </div>
+            <div id="bucketListDisplay"></div>
+        </div>
+    </div>
+    
+    <div id="playTab" class="section hidden">
+        <div class="card" style="text-align:center;">
+            <h3>XO Game</h3>
+            <div id="tttGrid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; max-width:240px; margin:20px auto;">
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(0)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(1)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(2)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(3)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(4)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(5)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(6)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(7)"></div>
+                <div class="ttt-cell" style="background:#eee; height:70px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:2rem;" onclick="makeMove(8)"></div>
+            </div>
+            <button class="btn btn-primary" onclick="resetGame()">Reset</button>
+        </div>
+    </div>
+
+    <div id="musicTab" class="section hidden">
+        <div class="card">
+            <h3>🎵 Play Our Song</h3>
+            <input type="text" id="ytLinkInput" placeholder="YouTube Link...">
+            <button class="btn btn-primary" onclick="playYT()">Play Now</button>
+        </div>
+    </div>
+
+    <div class="footer-credits" style="text-align:center; margin-top:20px; font-size:0.7rem; opacity:0.6;">
+        Designed for <b>TASNIM</b> by <b>SADMAN</b> © 2026
+    </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+    const firebaseConfig = { apiKey: "AIzaSyCTAIWwavQ9rPL2DjlbMvYPAHlZUkDphl8", authDomain: "testing2-ef294.firebaseapp.com", projectId: "testing2-ef294", storageBucket: "testing2-ef294.firebasestorage.app", appId: "1:101601598928:web:a612b801372f4c701eedd5" };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    let ytPlayer, userLocations = { Shoron: null, Tasnim: null };
+    let loginData = { user: "turuturu", pass: "turuturu" };
+
+    // --- THEME ENGINE ---
+    function applyWeatherTheme(weatherCode, isDay) {
+        document.body.classList.remove('theme-sunny', 'theme-rainy', 'theme-cloudy', 'theme-night');
+        let chosen = '';
+        if (!isDay) chosen = 'theme-night';
+        else if (weatherCode <= 2) chosen = 'theme-sunny';
+        else if (weatherCode >= 51) chosen = 'theme-rainy';
+        else chosen = 'theme-cloudy';
+        
+        document.body.classList.add(chosen);
+        localStorage.setItem('savedTheme', chosen);
+    }
+
+    function clearTheme() {
+        document.body.classList.remove('theme-sunny', 'theme-rainy', 'theme-cloudy', 'theme-night');
+        localStorage.removeItem('savedTheme');
+    }
+
+    async function autoThemeInit() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const lat = pos.coords.latitude, lon = pos.coords.longitude;
+                const user = sessionStorage.getItem('loveUser');
+                try {
+                    const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true`);
+                    const data = await res.json();
+                    const w = data.current_weather;
+                    applyWeatherTheme(w.weathercode, w.is_day);
+                    if(user) db.collection('live_locations').doc(user).set({ lat, lon, temp: w.temperature, time: Date.now() });
+                } catch(e) { console.log("Weather error"); }
+            });
+        }
+    }
+
+    // --- AUTH ---
+    async function login() {
+        const u = document.getElementById('username').value, p = document.getElementById('password').value;
+        const snap = await db.collection('config').doc('login').get();
+        const data = snap.exists ? snap.data() : loginData;
+        if(u === data.user && p === data.pass) {
+            sessionStorage.setItem('loveLogin', 'yes');
+            sessionStorage.setItem('loveUser', u);
+            location.reload();
+        } else alert("Access Denied!");
+    }
+
+    function logout() { sessionStorage.clear(); location.reload(); }
+
+    // --- CORE APP ---
+    if(sessionStorage.getItem('loveLogin') === 'yes') {
+        document.getElementById('loginSection').classList.add('hidden');
+        document.getElementById('appSection').classList.remove('hidden');
+        document.getElementById('timerContainer').classList.remove('hidden');
+        document.getElementById('navTrigger').classList.remove('hidden');
+        
+        const saved = localStorage.getItem('savedTheme');
+        if(saved) document.body.classList.add(saved);
+
+        loadMemories(); loadBucket(); listenLocations(); listenGame();
+        setTimeout(autoThemeInit, 2000);
+    }
+
+    function showSection(id) {
+        document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+        document.getElementById(id).classList.remove('hidden');
+        toggleMenu(false);
+    }
+
+    function toggleMenu(s) {
+        document.getElementById('sideMenu').classList.toggle('active', s);
+        document.getElementById('overlay').style.display = s ? 'block' : 'none';
+    }
+
+    // Timer
+    setInterval(() => {
+        const diff = new Date() - new Date("2025-02-13T11:14:00");
+        const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+        document.getElementById('loveCounter').innerText = `${d}d ${h}h ${m}m ${s}s`;
+        if(document.getElementById('pRunsText')) document.getElementById('pRunsText').innerText = d + " Runs";
+    }, 1000);
+
+    // Memories
+    let tempImg = "";
+    function previewImg(e) {
+        const reader = new FileReader();
+        reader.onload = () => { tempImg = reader.result; document.getElementById('prev').src = tempImg; document.getElementById('prev').style.display="block"; };
+        reader.readAsDataURL(e.target.files[0]);
+    }
+
+    async function saveMemory() {
+        const text = document.getElementById('memText').value;
+        if(!text || !tempImg) return alert("Add text and image!");
+        await db.collection('memories').add({ text, img: tempImg, time: Date.now() });
+        location.reload();
+    }
+
+    async function loadMemories() {
+        const snap = await db.collection('memories').orderBy('time', 'desc').get();
+        const grid = document.getElementById('memoryGrid');
+        snap.forEach(doc => {
+            const m = doc.data();
+            grid.innerHTML += `<div class="memory-card"><img src="${m.img}"><p>${m.text}</p></div>`;
+        });
+    }
+
+    // Status/Weather
+    function updateMe(n) { autoThemeInit(); document.getElementById('weatherInfo').classList.remove('hidden'); }
+    function listenLocations() {
+        db.collection('live_locations').onSnapshot(snap => {
+            snap.forEach(doc => {
+                const d = doc.data(); userLocations[doc.id] = d;
+                const online = (Date.now() - d.time < 60000);
+                document.getElementById(doc.id.toLowerCase()+'Status').innerText = `${doc.id}: ${online ? 'Online 🟢 ('+d.temp+'°C)' : 'Offline 🌑'}`;
+            });
+            if(userLocations.Shoron && userLocations.Tasnim) {
+                const R = 6371;
+                const dLat = (userLocations.Tasnim.lat - userLocations.Shoron.lat) * Math.PI / 180;
+                const dLon = (userLocations.Tasnim.lon - userLocations.Shoron.lon) * Math.PI / 180;
+                const a = Math.sin(dLat/2)**2 + Math.cos(userLocations.Shoron.lat*Math.PI/180)*Math.cos(userLocations.Tasnim.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+                const dist = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+                document.getElementById('distanceResult').innerText = `Distance: ${dist.toFixed(2)} km ❤️`;
+            }
+        });
+    }
+
+    // Music/Bucket/Game
+    function onYouTubeIframeAPIReady() { ytPlayer = new YT.Player('yt-player', { height: '0', width: '0' }); }
+    function playYT() { 
+        const url = document.getElementById('ytLinkInput').value;
+        const id = url.match(/[?&]v=([^&#]+)/);
+        if(id) { ytPlayer.loadVideoById(id[1]); ytPlayer.playVideo(); }
+    }
+    
+    async function loadBucket() {
+        db.collection('bucketlist').orderBy('time', 'desc').onSnapshot(snap => {
+            const div = document.getElementById('bucketListDisplay'); div.innerHTML = "";
+            snap.forEach(doc => {
+                const d = doc.data();
+                div.innerHTML += `<div style="background:white; padding:10px; border-radius:10px; margin-bottom:5px; display:flex; align-items:center; gap:10px;">
+                    <input type="checkbox" ${d.done?'checked':''} onchange="db.collection('bucketlist').doc('${doc.id}').update({done:!${d.done}})">
+                    <span style="${d.done?'text-decoration:line-through':''}">${d.text}</span>
+                </div>`;
+            });
+        });
+    }
+    async function addBucketItem() { const v = document.getElementById('bucketInput').value; if(v) await db.collection('bucketlist').add({text: v, done: false, time: Date.now()}); }
+
+    function celebrateBoundary() { confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } }); }
+
+    function listenGame() {
+        db.collection('games').doc('ttt').onSnapshot(d => {
+            const board = d.data()?.board || Array(9).fill("");
+            document.querySelectorAll('.ttt-cell').forEach((c, i) => c.innerText = board[i]);
+        });
+    }
+    async function makeMove(i) {
+        const d = (await db.collection('games').doc('ttt').get()).data() || { board: Array(9).fill(""), turn: "X" };
+        if(d.board[i]) return;
+        d.board[i] = d.turn; d.turn = d.turn === "X" ? "O" : "X";
+        await db.collection('games').doc('ttt').set(d);
+    }
+    async function resetGame() { await db.collection('games').doc('ttt').set({ board: Array(9).fill(""), turn: "X" }); }
+
+</script>
+</body>
+  </html>
